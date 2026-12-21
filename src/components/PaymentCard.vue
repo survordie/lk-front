@@ -9,10 +9,24 @@ defineProps<{ phase: PhaseConfig }>()
 <template>
   <section class="card payment-card">
     <h2 class="card__title">Оплата</h2>
-    <p class="payment-card__amount">{{ formatMoney(order.totalKopecks) }}</p>
-    <p class="payment-card__sub">
-      по {{ order.processedCount }} подобранным позициям · итог может измениться
-    </p>
+
+    <template v-if="phase.invoiceIssued">
+      <p class="payment-card__amount">{{ formatMoney(order.totalKopecks) }}</p>
+      <p class="payment-card__sub">
+        по {{ order.processedCount }} подобранным позициям · итог может измениться
+      </p>
+    </template>
+    <div v-else class="payment-card__placeholder" role="status">
+      <div class="skeleton" aria-hidden="true">
+        <span class="skeleton__bar skeleton__bar--wide"></span>
+        <span class="skeleton__bar"></span>
+        <span class="skeleton__bar skeleton__bar--short"></span>
+      </div>
+      <p class="payment-card__placeholder-text">
+        Счёт будет выставлен, когда предложение будет готово.
+      </p>
+    </div>
+
     <ol class="payment-steps">
       <li
         v-for="(step, index) in paymentSteps"

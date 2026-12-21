@@ -60,8 +60,8 @@ function setPhase(key: PhaseKey) {
         <PaymentCard :phase="phase" />
       </div>
 
-      <ItemsTable />
-      <TotalCard />
+      <ItemsTable :empty="phase.key === 'received'" />
+      <TotalCard v-if="phase.key !== 'received'" :invoice-issued="phase.invoiceIssued" />
       <PayerCard />
     </main>
 

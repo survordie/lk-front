@@ -201,9 +201,10 @@ a:focus-visible {
   border-left: 5px solid var(--banner-color, var(--accent));
 }
 
+.banner[data-phase='received'],
 .banner[data-phase='matching'] {
-  --banner-color: var(--warn);
-  --banner-soft: var(--warn-soft);
+  --banner-color: var(--accent);
+  --banner-soft: var(--accent-soft);
 }
 
 .banner[data-phase='proposal'] {
@@ -381,6 +382,59 @@ a:focus-visible {
   color: var(--muted);
 }
 
+/* Заглушка-загрузка: счёт ещё не выставлен (фазы «Заявка получена» и «Подбор товаров»). */
+.payment-card__placeholder {
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.skeleton__bar {
+  height: 10px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e4e9f2 25%, #f3f6fb 50%, #e4e9f2 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton__bar--wide {
+  width: 72%;
+}
+
+.skeleton__bar--short {
+  width: 46%;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.payment-card__placeholder-text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton__bar {
+    animation: none;
+  }
+}
+
 .payment-steps {
   list-style: none;
   margin: 0;
@@ -453,6 +507,13 @@ a:focus-visible {
 .items-card__chips {
   display: flex;
   gap: 8px;
+}
+
+/* Пустое состояние: заявка получена, подбор ещё не начинался. */
+.items-card__empty-text {
+  margin: 10px 0 0;
+  color: var(--muted);
+  max-width: 72ch;
 }
 
 .chip {

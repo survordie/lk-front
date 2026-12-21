@@ -1,18 +1,19 @@
 /**
  * Модель статусов прототипа.
  *
- * Задание требует отделить обработку заявки от оплаты, поэтому два независимых трека:
+ * Задание требует отделить обработку заявки от оплаты, поэтому два трека:
  *
- * 1. Обработка заявки (timeline): получена → подбор товаров → предложение готово.
+ * 1. Обработка заявки (timeline): заявка получена → подбор товаров → предложение готово.
  * 2. Оплата (payment track): счёт выставлен → ожидает оплаты → оплачен → отгружен.
  *
- * Счёт в данных уже выставлен (paymentStatus: "unpaid"), но итог может измениться,
- * пока одна позиция не подобрана, — это отражено в формулировках каждого состояния.
+ * Счёт выставляется не во время подбора, а когда предложение готово: до этого
+ * момента трек оплаты пуст («счёт будет выставлен позже»). Итог может измениться,
+ * пока одна позиция не подобрана, — это отражено в формулировках состояний.
  */
 
 import { order } from './order'
 
-export type PhaseKey = 'matching' | 'proposal' | 'paid' | 'shipped'
+export type PhaseKey = 'received' | 'matching' | 'proposal' | 'paid' | 'shipped'
 
 export type StepState = 'done' | 'active' | 'upcoming'
 
@@ -38,6 +39,8 @@ export interface PhaseConfig {
   action: string | null
   timeline: TimelineStep[]
   payment: PaymentState[]
+  /** Счёт уже выставлен: показывать сумму, счёт на скачивание и трек оплаты. */
+  invoiceIssued: boolean
 }
 
 const STEP_RECEIVED_HINT = 'Заявка поступила в учётную систему торговой компании.'
@@ -53,14 +56,18 @@ const STEP_PROPOSAL_HINT =
 const PENDING_NOTE =
   'Позиция «Тройник DN160/110 45°» ещё не подобрана — её стоимость не входит в текущий итог.'
 
-function buildTimeline(matching: StepState, proposal: StepState): TimelineStep[] {
+function buildTimeline(
+  received: StepState,
+  matching: StepState,
+  proposal: StepState,
+): TimelineStep[] {
   const matched = order.processedCount
   const total = order.totalCount
   return [
     {
       title: 'Заявка получена',
       hint: STEP_RECEIVED_HINT,
-      state: 'done',
+      state: received,
     },
     {
       title: 'Подбор товаров',
@@ -71,7 +78,7 @@ function buildTimeline(matching: StepState, proposal: StepState): TimelineStep[]
             ? STEP_MATCHING_DONE_HINT
             : 'Подбор ещё не начинался.',
       state: matching,
-      progress: `${matched} из ${total}`,
+      progress: matching === 'upcoming' ? undefined : `${matched} из ${total}`,
     },
     {
       title: 'Предложение готово',
@@ -85,25 +92,38 @@ function buildTimeline(matching: StepState, proposal: StepState): TimelineStep[]
 }
 
 export const phases: Record<PhaseKey, PhaseConfig> = {
+  received: {
+    key: 'received',
+    label: 'Заявка получена',
+    bannerTitle: 'Заявка получена',
+    bannerText:
+      'Заявка №853933 поступила в учётную систему. Менеджер приступит к подбору товаров: позиции и предварительный итог появятся после подбора. Счёт будет выставлен, когда предложение будет готово.',
+    action: null,
+    timeline: buildTimeline('active', 'upcoming', 'upcoming'),
+    payment: ['upcoming', 'upcoming', 'upcoming', 'upcoming'],
+    invoiceIssued: false,
+  },
   matching: {
     key: 'matching',
     label: 'Подбор товаров',
-    bannerTitle: 'Заявка в обработке',
+    bannerTitle: 'Идёт подбор товаров',
     bannerText:
-      'Мы подобрали товары поставщиков по 9 позициям из 10. Счёт по выбранным позициям уже сформирован, но итог может измениться, пока оставшаяся позиция не будет обработана.',
+      'Специалисты подбирают товары поставщиков: 9 позиций из 10 уже обработаны, по одной позиции идёт уточнение. Когда подбор завершится, мы сформируем предложение и выставим счёт.',
     action: null,
-    timeline: buildTimeline('active', 'upcoming'),
-    payment: ['done', 'active', 'upcoming', 'upcoming'],
+    timeline: buildTimeline('done', 'active', 'upcoming'),
+    payment: ['upcoming', 'upcoming', 'upcoming', 'upcoming'],
+    invoiceIssued: false,
   },
   proposal: {
     key: 'proposal',
     label: 'Предложение готово',
     bannerTitle: 'Предложение готово',
     bannerText:
-      'Предложение сформировано по 9 подобранным позициям. Проверьте состав и цены: одна позиция ещё обрабатывается, поэтому сумма может измениться.',
+      'Предложение сформировано по 9 подобранным позициям, счёт выставлен. Проверьте состав и цены: одна позиция ещё обрабатывается, поэтому сумма может измениться.',
     action: 'Проверьте предложение и оплатите счёт.',
-    timeline: buildTimeline('done', 'active'),
+    timeline: buildTimeline('done', 'done', 'active'),
     payment: ['done', 'active', 'upcoming', 'upcoming'],
+    invoiceIssued: true,
   },
   paid: {
     key: 'paid',
@@ -112,8 +132,9 @@ export const phases: Record<PhaseKey, PhaseConfig> = {
     bannerText:
       'Счёт оплачен. Товар будет отгружен со склада в течение 2–7 рабочих дней. Если по неподобранной позиции потребуется доплата, мы пришлём обновлённый счёт.',
     action: null,
-    timeline: buildTimeline('done', 'done'),
+    timeline: buildTimeline('done', 'done', 'done'),
     payment: ['done', 'done', 'active', 'upcoming'],
+    invoiceIssued: true,
   },
   shipped: {
     key: 'shipped',
@@ -122,12 +143,19 @@ export const phases: Record<PhaseKey, PhaseConfig> = {
     bannerText:
       'Товар передан в доставку. Спасибо, что выбрали нас! Если у вас останутся вопросы, напишите на buyer@example.com.',
     action: null,
-    timeline: buildTimeline('done', 'done'),
+    timeline: buildTimeline('done', 'done', 'done'),
     payment: ['done', 'done', 'done', 'done'],
+    invoiceIssued: true,
   },
 }
 
-export const phaseOrder: PhaseKey[] = ['matching', 'proposal', 'paid', 'shipped']
+export const phaseOrder: PhaseKey[] = [
+  'received',
+  'matching',
+  'proposal',
+  'paid',
+  'shipped',
+]
 
 export const paymentSteps = [
   { title: 'Счёт выставлен', hint: 'Счёт DEMO-853933 по подобранным позициям.' },
