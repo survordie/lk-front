@@ -18,9 +18,9 @@ import { formatLineTotal, formatMoney } from '../lib/format'
         <span class="cell cell--num">№</span>
         <span class="cell">Вы запросили</span>
         <span class="cell">Предложено поставщиком</span>
-        <span class="cell">Кол-во</span>
-        <span class="cell">Цена</span>
-        <span class="cell">Сумма</span>
+        <span class="cell cell--right">Кол-во</span>
+        <span class="cell cell--right">Цена</span>
+        <span class="cell cell--right">Сумма</span>
         <span class="cell">Отгрузка</span>
       </div>
 
@@ -47,13 +47,13 @@ import { formatLineTotal, formatMoney } from '../lib/format'
           </span>
         </span>
 
-        <span class="cell" data-label="Кол-во">{{ item.quantity }} {{ item.unit }}</span>
+        <span class="cell cell--right" data-label="Кол-во">{{ item.quantity }} {{ item.unit }}</span>
 
-        <span class="cell" data-label="Цена">
+        <span class="cell cell--right" data-label="Цена">
           {{ item.unitPriceKopecks === null ? 'Уточняется' : formatMoney(item.unitPriceKopecks) }}
         </span>
 
-        <span class="cell cell--total" data-label="Сумма">
+        <span class="cell cell--right cell--total" data-label="Сумма">
           {{ formatLineTotal(item.lineTotalKopecks) }}
         </span>
 

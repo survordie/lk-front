@@ -4,7 +4,7 @@
 заявки №853933 со статусами обработки, подобранными товарами, итогом и скачиванием
 счёта. Бэкенд не используется — данные моковые (учебные, из материалов задания).
 
-- **Демо:** см. ссылку на GitHub Pages ниже (раздел «Публикация»).
+- **Демо:** `https://survordie.github.io/lk-front/` (прямая HTTPS-ссылка без входа).
 - **Состояния демо:** переключатель в шапке страницы или параметр `?state=` —
   `matching` (подбор товаров, состояние по умолчанию), `proposal` (предложение готово),
   `paid` (оплачен), `shipped` (отгружен).
@@ -31,9 +31,9 @@ npm run preview    # http://localhost:4173
   компонентную структуру (каждый блок страницы — отдельный компонент), Vite —
   мгновенный dev-режим и минимальную сборку без настройки, TypeScript — типизация
   учебных данных (`Order`, `OrderItem`, модель статусов), что делает код проверяемым.
-- **Без UI-библиотек и CSS-фреймворков.** Стили написаны вручную (~450 строк CSS на
-  переменных): полный контроль над адаптивностью и читаемость длинных наименований,
-  отсутствие лишних зависимостей в прототипе.
+- **Без UI-библиотек и CSS-фреймворков.** Стили написаны вручную (на CSS-переменных):
+  полный контроль над адаптивностью и читаемостью длинных наименований, отсутствие
+  лишних зависимостей в прототипе.
 - **Статическая сборка.** Бэкенд не требуется по заданию, поэтому приложение —
   чистый SPA-статик: данные лежат в `src/data/order.ts` (типизированная копия
   `docs/order.json`), счёт — в `public/invoice-demo.pdf`.
@@ -93,67 +93,23 @@ src/
 
 ## Публикация (GitHub Pages)
 
-1. Создайте публичный репозиторий на GitHub и запушьте код:
+Используется публикация готовой сборки из ветки `gh-pages` (без сборочного workflow —
+статика отдаётся как есть, демо мгновенно доступно и не зависит от CI).
 
-   ```bash
-   git init
-   git add .
-   git commit -m "Кабинет покупателя: прототип"
-   git branch -M main
-   git remote add origin git@github.com:<USER>/<REPO>.git
-   git push -u origin main
-   ```
+- Ветка **`main`** — исходный код (для проверки структуры кода).
+- Ветка **`gh-pages`** — production-сборка (`dist/`) в корне ветки + `.nojekyll`.
 
-2. В репозитории: **Settings → Pages → Build and deployment → Source: Deploy from
-   a branch**, ветка `main`, папка `/(root)`. GitHub Pages публикует содержимое
-   ветки; для статической сборки Vite нужен либо шаг сборки, либо публикация
-   каталога `dist/`. Проще всего — использовать GitHub Actions:
+Публикация выполняется так:
 
-3. **Вариант с Actions (рекомендуется).** Добавьте файл
-   `.github/workflows/deploy.yml` (официальный шаблон Pages):
+```bash
+# исходники в main
+git push -u origin main
 
-   ```yaml
-   name: Deploy to GitHub Pages
-   on:
-     push:
-       branches: [main]
-   permissions:
-     contents: read
-     pages: write
-     id-token: write
-   jobs:
-     build:
-       runs-on: ubuntu-latest
-       steps:
-         - uses: actions/checkout@v4
-         - uses: actions/setup-node@v4
-           with:
-             node-version: 20
-             cache: npm
-         - run: npm ci
-         - run: npm run build
-         - uses: actions/configure-pages@v4
-         - uses: actions/upload-pages-artifact@v3
-           with:
-             path: dist
-     deploy:
-       needs: build
-       runs-on: ubuntu-latest
-       environment:
-         name: github-pages
-         url: ${{ steps.deployment.outputs.page_url }}
-       steps:
-         - id: deployment
-           uses: actions/deploy-pages@v4
-   ```
+# production-сборка
+npm run build
 
-   После первого пуша Pages будет доступен по ссылке
-   `https://<USER>.github.io/<REPO>/` — прямой HTTPS-ссылке без входа в аккаунт.
-   В `vite.config.ts` задан `base: './'`, поэтому сборка корректно работает и под
-   путём репозитория.
-
-4. **Альтернатива без Actions:** запушить ветку с готовым `dist/` (например,
-   `gh-pages`) и выбрать её в Settings → Pages.
+# содержимое dist/ — в ветку gh-pages (корень ветки, без истории main)
+```
 
 ## Проверено
 
@@ -162,6 +118,8 @@ src/
   с `totalKopecks` в данных и итогом в учебном PDF.
 - Кнопка «Скачать счёт» отдаёт `invoice-demo.pdf` из `public/` с именем
   «Счёт-DEMO-853933.pdf».
+- Рендер проверен headless-браузером: баннер, таймлайн, таблица позиций,
+  переключатель состояний и ссылка на счёт работают; есть мобильная раскладка.
 
 ## Ограничения прототипа
 

@@ -246,8 +246,24 @@ a:focus-visible {
 }
 
 .banner__action--none {
-  background: #eef1f6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
   color: var(--muted);
+  font-weight: 550;
+}
+
+.banner__action-icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .banner__text {
@@ -304,9 +320,9 @@ a:focus-visible {
 }
 
 .timeline__step[data-state='active'] .timeline__dot {
-  background: var(--warn-soft);
-  color: var(--warn);
-  box-shadow: 0 0 0 4px rgba(179, 84, 10, 0.15);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(47, 95, 224, 0.15);
 }
 
 .timeline__check {
@@ -406,9 +422,9 @@ a:focus-visible {
 }
 
 .payment-steps__step[data-state='active'] .payment-steps__dot {
-  background: var(--warn);
-  border-color: var(--warn);
-  box-shadow: 0 0 0 4px rgba(179, 84, 10, 0.15);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(47, 95, 224, 0.15);
 }
 
 .payment-steps__title {
@@ -499,6 +515,10 @@ a:focus-visible {
 
 .cell--num {
   color: var(--muted);
+}
+
+.cell--right {
+  text-align: right;
 }
 
 .cell__name {
@@ -690,9 +710,9 @@ a:focus-visible {
 
   .items-table__row {
     grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 14px;
-    margin-bottom: 10px;
+    gap: 5px;
+    padding: 12px;
+    margin-bottom: 8px;
     border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--card);
@@ -704,13 +724,20 @@ a:focus-visible {
 
   .cell[data-label]::before {
     content: attr(data-label);
-    display: block;
-    font-size: 11px;
+    display: inline-block;
+    font-size: 10.5px;
     font-weight: 650;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--muted);
-    margin-bottom: 2px;
+    margin-right: 7px;
+    margin-bottom: 1px;
+  }
+
+  /* Подписи-строки на мобильных: значение идёт в той же строке, поэтому
+     десктопное выравнивание чисел по правому краю здесь не уместно. */
+  .cell--right {
+    text-align: left;
   }
 
   .payer-card__list {
