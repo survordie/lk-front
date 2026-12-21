@@ -1,0 +1,732 @@
+/* ==========================================================================
+   Кабинет покупателя — прототип. Единая тема через CSS-переменные.
+   ========================================================================== */
+
+:root {
+  --bg: #f2f5f9;
+  --card: #ffffff;
+  --text: #16213a;
+  --muted: #5b6b84;
+  --line: #e3e9f2;
+
+  --accent: #2f5fe0;
+  --accent-strong: #244bb8;
+  --accent-soft: #e9effc;
+
+  --ok: #178a50;
+  --ok-soft: #e2f4ea;
+
+  --warn: #b3540a;
+  --warn-soft: #fdeeda;
+
+  --teal: #0f766e;
+  --teal-soft: #e0f2f0;
+
+  --radius: 14px;
+  --shadow:
+    0 1px 2px rgba(22, 33, 58, 0.06),
+    0 8px 24px rgba(22, 33, 58, 0.05);
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+a {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Каркас
+   -------------------------------------------------------------------------- */
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+}
+
+.main {
+  display: grid;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 24px;
+}
+
+.card__title {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.footer {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Шапка
+   -------------------------------------------------------------------------- */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.header__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header__logo {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+
+.header__titles {
+  display: flex;
+  flex-direction: column;
+}
+
+.header__title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.header__order {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Переключатель демо-состояний
+   -------------------------------------------------------------------------- */
+
+.demo-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.demo-switcher__caption {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.demo-switcher__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.demo-switcher__btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.demo-switcher__btn:hover {
+  border-color: var(--accent);
+}
+
+.demo-switcher__btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* --------------------------------------------------------------------------
+   Баннер статуса
+   -------------------------------------------------------------------------- */
+
+.banner {
+  border-left: 5px solid var(--banner-color, var(--accent));
+}
+
+.banner[data-phase='matching'] {
+  --banner-color: var(--warn);
+  --banner-soft: var(--warn-soft);
+}
+
+.banner[data-phase='proposal'] {
+  --banner-color: var(--accent);
+  --banner-soft: var(--accent-soft);
+}
+
+.banner[data-phase='paid'] {
+  --banner-color: var(--ok);
+  --banner-soft: var(--ok-soft);
+}
+
+.banner[data-phase='shipped'] {
+  --banner-color: var(--teal);
+  --banner-soft: var(--teal-soft);
+}
+
+.banner__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.banner__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+}
+
+.banner__action {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--banner-soft, var(--accent-soft));
+  color: var(--banner-color, var(--accent));
+  white-space: nowrap;
+}
+
+.banner__action--none {
+  background: #eef1f6;
+  color: var(--muted);
+}
+
+.banner__text {
+  margin: 10px 0 0;
+  color: var(--muted);
+  max-width: 72ch;
+}
+
+/* --------------------------------------------------------------------------
+   Таймлайн обработки заявки
+   -------------------------------------------------------------------------- */
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timeline__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 12px;
+  padding-bottom: 18px;
+}
+
+.timeline__step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 32px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+
+.timeline__dot {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: #eef1f6;
+  color: var(--muted);
+}
+
+.timeline__step[data-state='done'] .timeline__dot {
+  background: var(--ok);
+  color: #fff;
+}
+
+.timeline__step[data-state='active'] .timeline__dot {
+  background: var(--warn-soft);
+  color: var(--warn);
+  box-shadow: 0 0 0 4px rgba(179, 84, 10, 0.15);
+}
+
+.timeline__check {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.timeline__title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.timeline__title {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.timeline__progress {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.timeline__hint {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.timeline-card__note {
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Оплата
+   -------------------------------------------------------------------------- */
+
+.payment-card__amount {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 750;
+}
+
+.payment-card__sub {
+  margin: 4px 0 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.payment-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.payment-steps__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 10px;
+  padding-bottom: 12px;
+}
+
+.payment-steps__step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 16px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--line);
+}
+
+.payment-steps__dot {
+  position: relative;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: #eef1f6;
+  border: 2px solid #cdd6e4;
+}
+
+.payment-steps__step[data-state='done'] .payment-steps__dot {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+
+.payment-steps__step[data-state='active'] .payment-steps__dot {
+  background: var(--warn);
+  border-color: var(--warn);
+  box-shadow: 0 0 0 4px rgba(179, 84, 10, 0.15);
+}
+
+.payment-steps__title {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.payment-steps__hint {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Товарные позиции
+   -------------------------------------------------------------------------- */
+
+.items-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.items-card__chips {
+  display: flex;
+  gap: 8px;
+}
+
+.chip {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.chip--ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.chip--warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.items-table {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.items-table__row {
+  display: grid;
+  grid-template-columns:
+    2.2rem
+    minmax(9rem, 1.3fr)
+    minmax(10rem, 1.5fr)
+    5rem
+    7.4rem
+    8.4rem
+    minmax(8.5rem, 1fr);
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+
+.items-table__row:last-child {
+  border-bottom: none;
+}
+
+.items-table__head {
+  background: #f7f9fc;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.cell {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.cell--num {
+  color: var(--muted);
+}
+
+.cell__name {
+  display: block;
+  font-weight: 550;
+}
+
+.cell__sku {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cell__pending {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--warn);
+}
+
+.cell--total {
+  font-weight: 700;
+}
+
+.cell--eta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.items-table__row.is-pending {
+  background: var(--warn-soft);
+}
+
+.items-card__note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Итог и счёт
+   -------------------------------------------------------------------------- */
+
+.total-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.total-card__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 56ch;
+}
+
+.total-card__label {
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.total-card__amount {
+  font-size: 30px;
+  font-weight: 750;
+}
+
+.total-card__note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.total-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.btn--primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(47, 95, 224, 0.35);
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn--primary:hover {
+  background: var(--accent-strong);
+}
+
+.btn--primary:active {
+  transform: translateY(1px);
+}
+
+.total-card__hint {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Реквизиты
+   -------------------------------------------------------------------------- */
+
+.payer-card__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 28px;
+  margin: 0;
+}
+
+.payer-card__field dt {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.payer-card__field dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.payer-card__note {
+  margin: 16px 0 0;
+  padding: 9px 13px;
+  border-radius: 9px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 13px;
+}
+
+/* --------------------------------------------------------------------------
+   Мобильная версия
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 860px) {
+  .page {
+    padding: 14px 12px 40px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .demo-switcher {
+    align-items: flex-start;
+  }
+
+  .demo-switcher__buttons {
+    justify-content: flex-start;
+  }
+
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 18px 16px;
+  }
+
+  .banner__title {
+    font-size: 19px;
+  }
+
+  .items-table {
+    border: none;
+    overflow: visible;
+  }
+
+  .items-table__head {
+    display: none;
+  }
+
+  .items-table__row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+  }
+
+  .items-table__row.is-pending {
+    border-color: #f0d9b5;
+  }
+
+  .cell[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .payer-card__list {
+    grid-template-columns: 1fr;
+  }
+
+  .total-card {
+    align-items: flex-start;
+  }
+
+  .total-card__actions {
+    width: 100%;
+  }
+
+  .btn--primary {
+    width: 100%;
+    justify-content: center;
+  }
+}
