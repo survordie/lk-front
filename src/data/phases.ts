@@ -4,7 +4,7 @@
  * Задание требует отделить обработку заявки от оплаты, поэтому два трека:
  *
  * 1. Обработка заявки (timeline): заявка получена → подбор товаров → предложение готово.
- * 2. Оплата (payment track): счёт выставлен → ожидает оплаты → оплачен → отгружен.
+ * 2. Оплата (payment track): счёт выставлен и ожидает оплаты → оплачен → отгружен.
  *
  * Счёт выставляется не во время подбора, а когда предложение готово: до этого
  * момента трек оплаты пуст («счёт будет выставлен позже»). Итог может измениться,
@@ -99,8 +99,8 @@ export const phases: Record<PhaseKey, PhaseConfig> = {
     bannerText:
       'Заявка №853933 поступила в учётную систему. Менеджер приступит к подбору товаров: позиции и предварительный итог появятся после подбора. Счёт будет выставлен, когда предложение будет готово.',
     action: null,
-    timeline: buildTimeline('active', 'upcoming', 'upcoming'),
-    payment: ['upcoming', 'upcoming', 'upcoming', 'upcoming'],
+    timeline: buildTimeline('done', 'upcoming', 'upcoming'),
+    payment: ['upcoming', 'upcoming', 'upcoming'],
     invoiceIssued: false,
   },
   matching: {
@@ -111,7 +111,7 @@ export const phases: Record<PhaseKey, PhaseConfig> = {
       'Специалисты подбирают товары поставщиков: 9 позиций из 10 уже обработаны, по одной позиции идёт уточнение. Когда подбор завершится, мы сформируем предложение и выставим счёт.',
     action: null,
     timeline: buildTimeline('done', 'active', 'upcoming'),
-    payment: ['upcoming', 'upcoming', 'upcoming', 'upcoming'],
+    payment: ['upcoming', 'upcoming', 'upcoming'],
     invoiceIssued: false,
   },
   proposal: {
@@ -121,8 +121,8 @@ export const phases: Record<PhaseKey, PhaseConfig> = {
     bannerText:
       'Предложение сформировано по 9 подобранным позициям, счёт выставлен. Проверьте состав и цены: одна позиция ещё обрабатывается, поэтому сумма может измениться.',
     action: 'Проверьте предложение и оплатите счёт.',
-    timeline: buildTimeline('done', 'done', 'active'),
-    payment: ['done', 'active', 'upcoming', 'upcoming'],
+    timeline: buildTimeline('done', 'done', 'done'),
+    payment: ['active', 'upcoming', 'upcoming'],
     invoiceIssued: true,
   },
   paid: {
@@ -133,7 +133,7 @@ export const phases: Record<PhaseKey, PhaseConfig> = {
       'Счёт оплачен. Товар будет отгружен со склада в течение 2–7 рабочих дней. Если по неподобранной позиции потребуется доплата, мы пришлём обновлённый счёт.',
     action: null,
     timeline: buildTimeline('done', 'done', 'done'),
-    payment: ['done', 'done', 'active', 'upcoming'],
+    payment: ['done', 'done', 'active'],
     invoiceIssued: true,
   },
   shipped: {
@@ -144,7 +144,7 @@ export const phases: Record<PhaseKey, PhaseConfig> = {
       'Товар передан в доставку. Спасибо, что выбрали нас! Если у вас останутся вопросы, напишите на buyer@example.com.',
     action: null,
     timeline: buildTimeline('done', 'done', 'done'),
-    payment: ['done', 'done', 'done', 'done'],
+    payment: ['done', 'done', 'done'],
     invoiceIssued: true,
   },
 }
@@ -158,8 +158,10 @@ export const phaseOrder: PhaseKey[] = [
 ]
 
 export const paymentSteps = [
-  { title: 'Счёт выставлен', hint: 'Счёт DEMO-853933 по подобранным позициям.' },
-  { title: 'Ожидает оплаты', hint: 'Оплата по учебному счёту не производится.' },
+  {
+    title: 'Счёт выставлен и ожидает оплаты',
+    hint: 'Счёт DEMO-853933 по подобранным позициям.',
+  },
   { title: 'Оплачен', hint: 'Деньги получены поставщиком.' },
   { title: 'Отгружен', hint: 'Товар передан в доставку.' },
 ]

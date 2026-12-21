@@ -3,7 +3,15 @@ import { order } from '../data/order'
 import { paymentSteps, type PhaseConfig } from '../data/phases'
 import { formatMoney } from '../lib/format'
 
-defineProps<{ phase: PhaseConfig }>()
+const props = defineProps<{ phase: PhaseConfig }>()
+
+/** Подсказка последнего шага зависит от фазы: в «Оплачен» отгрузка ещё впереди. */
+function stepHint(index: number): string {
+  if (index === 2 && props.phase.key === 'paid') {
+    return 'Ожидает отгрузки со склада: 2–7 рабочих дней.'
+  }
+  return paymentSteps[index].hint
+}
 </script>
 
 <template>
@@ -37,7 +45,7 @@ defineProps<{ phase: PhaseConfig }>()
         <span class="payment-steps__dot" aria-hidden="true"></span>
         <div>
           <span class="payment-steps__title">{{ step.title }}</span>
-          <p class="payment-steps__hint">{{ step.hint }}</p>
+          <p class="payment-steps__hint">{{ stepHint(index) }}</p>
         </div>
       </li>
     </ol>
